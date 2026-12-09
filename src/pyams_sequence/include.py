@@ -37,6 +37,7 @@ def include_package(config):
     try:
         import pyams_zmi  # pylint: disable=import-outside-toplevel,unused-import
     except ImportError:
-        config.scan(ignore=[re.compile(r'pyams_sequence\..*\.zmi\.?.*').search])
+        # config.scan(ignore=[re.compile(r'pyams_sequence\..*\.zmi\.?.*').search])
+        config.scan(ignore=[re.compile(r'pyams_sequence\.([a-z]+\.)*zmi([a-z]+\.)*').search])
     else:
         config.scan()

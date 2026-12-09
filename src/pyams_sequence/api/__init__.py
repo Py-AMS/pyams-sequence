@@ -27,15 +27,15 @@ __docformat__ = 'restructuredtext'
 
 @view_config(name='find-references.json',
              permission=USE_INTERNAL_API_PERMISSION,
-             renderer='json', xhr=True)
+             renderer='json')
 def find_references(request, parent=None):
     """Find all references matching given query"""
-    query = request.params.get('term')
+    query = request.get_param('term')
     if not query:
         return []
     sequence = get_utility(ISequentialIntIds)
     return sorted([
         get_sequence_dict(result)
-        for result in sequence.find_references(query, request.params.get('content_type'),
+        for result in sequence.find_references(query, request.get_param('content_type'),
                                                request, parent)
-    ], key=lambda x: x['text'])
+    ], key=lambda x: x['label'])

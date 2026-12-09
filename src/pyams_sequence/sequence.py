@@ -33,16 +33,16 @@ from pyams_utils.registry import get_utility, query_utility
 __docformat__ = 'restructuredtext'
 
 
-def get_sequence_dict(content, attribute='title', request=None):
+def get_sequence_dict(content, attribute='title', request=None, short_oid=False):
     """Get OID and label matching given content"""
     sequence = get_utility(ISequentialIntIds)
     info = ISequentialIdInfo(content)
     i18n = II18n(content, None)
     return {
-        'id': info.hex_oid,
-        'text': '{} ({})'.format(i18n.query_attribute(attribute, request=request)
-                                 if i18n is not None else getattr(content, attribute, None),
-                                 sequence.get_short_oid(info.oid))
+        'value': info.get_base_oid() if short_oid else info.hex_oid,
+        'label': '{} ({})'.format(i18n.query_attribute(attribute, request=request)
+                                  if i18n is not None else getattr(content, attribute, None),
+                                  sequence.get_short_oid(info.oid))
     }
 
 

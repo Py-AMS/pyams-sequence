@@ -17,7 +17,7 @@ This module defines REST API used to search internal references.
 
 import sys
 
-from colander import MappingSchema, SchemaNode, SequenceSchema, String, drop
+from colander import Boolean, MappingSchema, SchemaNode, SequenceSchema, String, drop
 from cornice import Service
 from cornice.validators import colander_validator
 from pyramid.httpexceptions import HTTPOk
@@ -45,14 +45,17 @@ class ReferencesSearchQuery(MappingSchema):
     content_type = SchemaNode(String(),
                               description="Set content type to restrict references search",
                               missing=drop)
+    short = SchemaNode(Boolean(),
+                       description="Reference OID is shortened",
+                       missing=False)
 
 
 class Reference(MappingSchema):
     """Reference result schema"""
-    id = SchemaNode(String(),
-                    description="Reference ID")
-    text = SchemaNode(String(),
-                      description="Reference title")
+    oid = SchemaNode(String(),
+                     description="Reference OID")
+    title = SchemaNode(String(),
+                       description="Reference title")
 
 
 class ReferencesList(SequenceSchema):
@@ -102,15 +105,14 @@ def find_references(request, parent=None, validate=True):
     if not query:
         return {
             'status': STATUS.ERROR.value,
-            'message': 'Missing arguments',
-            'results': []
+            'options': []
         }
     content_type = params.get('content_type')
     sequence = query_utility(ISequentialIntIds)
     return {
         'status': STATUS.SUCCESS.value,
-        'results': sorted([
-            get_sequence_dict(result)
+        'options': sorted([
+            get_sequence_dict(result, request=request, short_oid=params.get('short', False))
             for result in sequence.find_references(query, content_type, request, parent)
-        ], key=lambda x: x['text'])
+        ], key=lambda x: x['label'])
     }

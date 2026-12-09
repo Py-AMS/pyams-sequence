@@ -29,7 +29,6 @@ from pyams_zmi.interfaces import IAdminLayer, IObjectLabel
 from pyams_zmi.interfaces.table import ITableElementEditor
 from pyams_zmi.table import TableElementEditor
 
-
 __docformat__ = 'restructuredtext'
 
 from pyams_sequence import _  # pylint: disable=ungrouped-imports

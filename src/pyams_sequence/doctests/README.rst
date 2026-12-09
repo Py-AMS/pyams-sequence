@@ -13,7 +13,8 @@ This package is composed of a set of utility functions, usable into any Pyramid 
 
     >>> from pprint import pprint
 
-    >>> from pyramid.testing import setUp, tearDown, DummyRequest
+    >>> from pyramid.testing import setUp, tearDown
+    >>> from pyams_utils.testing import DummyRequest
     >>> config = setUp(hook_zca=True)
     >>> config.registry.settings['zodbconn.uri'] = 'memory://'
 
@@ -110,7 +111,7 @@ Let's declare and create a sequence target:
     >>> info.get_short_oid()
     'AMS: b'
     >>> info.get_base_oid()
-    ' b'
+    'b'
     >>> info.public_oid
     'AMS: b'
 
@@ -144,12 +145,12 @@ Looking for contents
     >>> request = DummyRequest(params={'term': '+b'})
     >>> handle_site_before_traverse(BeforeTraverseEvent(app, request))
     >>> pprint(find_references(request))
-    [{'id': 'AMS:000000000b', 'text': 'Content title (AMS: b)'}]
+    [{'label': 'Content title (AMS: b)', 'value': 'AMS:000000000b'}]
 
     >>> request = DummyRequest(params={'term': 'b'})
     >>> handle_site_before_traverse(BeforeTraverseEvent(app, request))
     >>> pprint(find_references(request))
-    [{'id': 'AMS:000000000b', 'text': 'Content title (AMS: b)'}]
+    [{'label': 'Content title (AMS: b)', 'value': 'AMS:000000000b'}]
 
 A REST API is also available to look for internal references:
 
@@ -157,7 +158,7 @@ A REST API is also available to look for internal references:
     >>> request = DummyRequest(params={'term': '+b'})
     >>> handle_site_before_traverse(BeforeTraverseEvent(app, request))
     >>> pprint(find_references(request))
-    {'results': [{'id': 'AMS:000000000b', 'text': 'Content title (AMS: b)'}],
+    {'options': [{'label': 'Content title (AMS: b)', 'value': 'AMS:000000000b'}],
      'status': 'success'}
 
 
@@ -229,12 +230,12 @@ A dedicated form widget is available to handle selection of internal references:
             class="form-control select2 select-widget required internalreferencefield-field"
             size="1"
             data-placeholder="No selected reference"
-            data-ajax--url="/api/sequence/references"
+            data-ajax--url="/api/sequence/references?content_type=&amp;term={query}"
             data-minimum-input-length="2">
-            <option></option>
-            <option id="form-widgets-reference-0"
-                    value="AMS:000000000b"
-                    selected="selected">Content title (AMS: b)</option>
+        <option></option>
+        <option id="form-widgets-reference-0"
+                value="AMS:000000000b"
+                selected="selected">Content title (AMS: b)</option>
     </select>
     <input name="form.widgets.reference-empty-marker" type="hidden" value="1" />
 
@@ -267,7 +268,7 @@ match a catalog keyword index with this name:
             class="form-control select2 select-widget required internalreferencefield-field"
             size="1"
             data-placeholder="No selected reference"
-            data-ajax--url="/api/sequence/references"
+            data-ajax--url="/api/sequence/references?content_type=MyContent&amp;term={query}"
             data-ajax--params='{"content_type": "MyContent"}'
             data-minimum-input-length="2">
             <option></option>
@@ -286,10 +287,10 @@ You can set widget target URL, for example from an "update_widgets" form method:
             class="form-control select2 select-widget required internalreferencefield-field"
             size="1"
             data-placeholder="No selected reference"
-            data-ajax--url="/context/get-references.json"
+            data-ajax--url="/context/get-references.json?content_type=MyContent&amp;term={query}"
             data-ajax--params='{"content_type": "MyContent"}'
             data-minimum-input-length="2">
-            <option></option>
+        <option></option>
     </select>
     <input name="form.widgets.reference-empty-marker" type="hidden" value="1" />
 

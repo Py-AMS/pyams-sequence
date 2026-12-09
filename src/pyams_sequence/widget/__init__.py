@@ -34,7 +34,6 @@ from pyams_sequence.widget.interfaces import IInternalReferenceWidget, \
     IInternalReferencesListWidget
 from pyams_utils.adapter import adapter_config
 
-
 __docformat__ = 'restructuredtext'
 
 from pyams_sequence import _
@@ -45,7 +44,7 @@ def reference_term_factory(value, request):
     reference = get_reference_target(value, request=request)
     if reference is not None:
         reference = get_sequence_dict(reference)
-        return SimpleTerm(reference['id'], title=reference['text'])
+        return SimpleTerm(reference['value'], title=reference['label'])
     return None
 
 
@@ -75,8 +74,9 @@ class InternalReferenceWidget(SelectWidget):
     @property
     def ajax_url(self):
         """AJAX URL getter"""
-        return self._ajax_url or self.request.registry.settings.get(f'{REST_REFERENCES_SEARCH_ROUTE}_route.path',
-                                                                    REST_REFERENCES_SEARCH_PATH)
+        base_path = self._ajax_url or self.request.registry.settings.get(
+                f'{REST_REFERENCES_SEARCH_ROUTE}_route.path', REST_REFERENCES_SEARCH_PATH)
+        return f"{base_path}?content_type={self.field.content_type or ''}&term={{query}}"
 
     @ajax_url.setter
     def ajax_url(self, value):

@@ -103,9 +103,7 @@ class SequentialIntIds(IntIds):
     @staticmethod
     def get_base_oid(oid, obj_prefix=None):
         """Get base OID, containing only object prefix and OID in hexadecimal"""
-        return '{obj_prefix} {hex_id:x}' \
-            .format(obj_prefix=obj_prefix or '',
-                    hex_id=oid or 0)
+        return f'{obj_prefix or ''} {(oid or 0):x}'.strip()
 
     def get_internal_id(self, oid):
         """Get internal ID, without prefix"""
